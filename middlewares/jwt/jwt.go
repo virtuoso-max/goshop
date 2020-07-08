@@ -15,6 +15,14 @@ func JWT() gin.HandlerFunc {
 		code = utils.Success
 		token := c.GetHeader("Authorization")
 
+		if token == "" {
+			code = utils.InvalidParams
+			c.JSON(http.StatusUnauthorized, utils.PrepareResponse(nil, "Unauthorized", code))
+
+			c.Abort()
+			return
+		}
+
 		_, err := utils.ValidateToken(token)
 		if err != nil {
 			switch err.(*jwt.ValidationError).Errors {
